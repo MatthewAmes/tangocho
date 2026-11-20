@@ -41,6 +41,8 @@ import Bi from "./src/components/Bi.jsx";
 import ConjDrill from "./src/tabs/ConjDrill.jsx";
 import GrammarDrill from "./src/tabs/GrammarDrill.jsx";
 import Perform from "./src/tabs/Perform.jsx";
+import Lesson from "./src/tabs/Lesson.jsx";
+import { nextLesson } from "./tools/lesson.mjs";
 import { performEvidence } from "./tools/perform.mjs";
 import { grammarDeck } from "./tools/grammar-drills.mjs";
 import Write from "./src/tabs/Write.jsx";
@@ -1419,6 +1421,18 @@ function Study({ cards, onResult, goAdd, onMnemonic }) {
      area priorities weight which decks it draws from, and the practice mode says whether to
      lean towards the current act, away from it, or neither. */
   const [plan, setPlan] = useState(PLAN_DEFAULT);
+  /* Lessons (src/tabs/Lesson.jsx): one scene, taught in order, and then it ends. They are
+     built from the textbook, so they only exist where the private content does; without
+     them this screen is exactly what it was. With them, new words arrive through lessons
+     and the session button is review alone: learning and keeping are different jobs and
+     never share a queue (Matthew, 2026-11-20). */
+  const [lessons, setLessons] = useState([]);
+  const [lessonsDone, setLessonsDone] = useState({});
+  const [lessonOpen, setLessonOpen] = useState(null);
+  useEffect(() => {
+    fetch(`/lessons.json?v=${BUILD}`).then((r) => (r.ok ? r.json() : [])).then((x) => setLessons(Array.isArray(x) ? x : [])).catch(() => {});
+    sGet(LESSONS_KEY).then((raw) => { try { setLessonsDone(raw ? JSON.parse(raw) : {}); } catch (e) {} }).catch(() => {});
+  }, []);
   useEffect(() => {
     loadPlan().then(setPlan).catch(() => {});
     return subscribePlan(setPlan);
@@ -1511,7 +1525,7 @@ function Study({ cards, onResult, goAdd, onMnemonic }) {
     /* Book order (tools/bookorder.mjs): one act at a time, every card asking for the
        Japanese. Its own small session — none of the mix below applies to it. */
     if (plan.book) {
-      return bookSession(cards, { now: Date.now(), exclude: heldOut, from: plan.bookFrom,
+      return bookSession(cards, { now: Date.now(), exclude: heldOut, from: plan.bookFrom, newBudget: lessons.length ? 0 : BOOK_DEFAULTS.newBudget,
                                   capsFor: (it) => ({ type: !!it.reading, listen: !!(it.reading || it.term) }) });
     }
     /* Parked words are out of circulation, not deleted. Every mined word displaced one, so
@@ -1591,7 +1605,7 @@ function Study({ cards, onResult, goAdd, onMnemonic }) {
     // retention.target: not a dep in the usual sense (it's a module `let`, not props/state) but
     // isLeech/dueness read it live, and the retention chip's onClick bumps `retentionPref`
     // right alongside it — so this recomputes on the same render that value changes.
-  }, [cards, foreign, plan, clozeIndex, heldOut, retention.target, contextReady, actNow, newLeft]);
+  }, [lessons.length, cards, foreign, plan, clozeIndex, heldOut, retention.target, contextReady, actNow, newLeft]);
 
   /* The queue still wants plain cards. Learning-step repeats are the same card appearing
      again later in the session, which is exactly what they should be. */
@@ -2617,12 +2631,38 @@ function Study({ cards, onResult, goAdd, onMnemonic }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [running, done, flipped, grade, flip, verdict]);
 
+  /* A lesson's match is recognition with options; its listening is a heard word typed back,
+     production with the strongest cue. Both reach memory the way a Study card's would. */
+  const lessonResult = (card, ok, kind, ms, kana) => {
+    const prod = kind === "listen";
+    const cue = prod ? CUE.STRONG : CUE.CHOOSE;
+    const format = prod ? "type" : "mc";
+    const failure = ok ? null : classifyFailure({ format, expected: card.reading, got: kana || "" });
+    onResult(card.id, ok, prod ? "prod" : undefined, ms, areaForDeck("class"), { failure, skill: prod ? "production" : "recognition", cue });
+    logEvidence(makeEvidence({ id: card.id, deck: "vocab", format, skill: prod ? "production" : "recognition", cue, ok, ms, at: Date.now(), failure }));
+  };
+  const lessonFinished = (scene, score) => {
+    setLessonsDone((d) => {
+      const next = { ...d, [scene]: { at: Date.now(), right: score.right, total: score.total } };
+      sSet(LESSONS_KEY, JSON.stringify(next));
+      return next;
+    });
+  };
+  const lessonNext = nextLesson(lessons, lessonsDone, plan.bookFrom);
+
   if (cards.length === 0) {
     return (
       <div className="tc-empty">
         <p>No words yet. Your deck is empty.</p>
         <button className="tc-btn tc-btn-primary" onClick={goAdd}>Add your first words</button>
       </div>
+    );
+  }
+
+  if (!running && lessonOpen) {
+    return (
+      <Lesson lesson={lessonOpen} cards={cards} onResult={lessonResult} onFinish={lessonFinished} dueCount={smartInfo.unique}
+              onExit={(then) => { setLessonOpen(null); if (then === "review" && smartPool.length) start(smartPool, true); }} />
     );
   }
 
@@ -2771,11 +2811,19 @@ function Study({ cards, onResult, goAdd, onMnemonic }) {
            So the order is inverted. The session, then what is in it, then the options,
            closed. Nothing was removed -- the summary line names the current values and
            opens the same controls -- but the default path is now one tap. */}
+        {lessonNext && (
+          <button className="tc-btn tc-start tc-lessonbtn" onClick={() => { ttsUnlock(); setLessonOpen(lessonNext); }}>
+            📘 Lesson {lessonNext.scene} · about 10 minutes
+          </button>
+        )}
+        {lessonNext && <p className="tc-smarthint">{lessonNext.about}</p>}
         {smartPool.length > 0 && (
           <button className="tc-btn tc-start tc-smart-btn" onClick={() => start(smartPool, true)}>
             {/* Say what is actually in the session. "16 cards" was true and told you
                 nothing; "3 new · 2 fading" is the reason to press the button. */}
-            {plan.book
+            {plan.book && lessons.length
+              ? `🔁 Review · ${smartInfo.unique} due`
+              : plan.book
               ? [bookDone ? "One more round" : "📖 Start",
                  bookNew > 0 ? `${bookNew} new` : null,
                  smartInfo.unique - bookNew > 0 ? `${smartInfo.unique - bookNew} to keep` : null].filter(Boolean).join(" · ")
@@ -2787,7 +2835,9 @@ function Study({ cards, onResult, goAdd, onMnemonic }) {
             /* The mode lines say "mostly" and "steps back" on purpose. It is a lean, not a
                wall — a word from Act 3 that has started to fade still comes through, and
                the hint should not promise a filter the scheduler correctly refuses. */
-            plan.book
+            plan.book && lessons.length
+              ? "Words from your lessons, just before they fade. English in, Japanese out."
+              : plan.book
               ? "You'll see the English and type the Japanese. New words are shown once first."
               : plan.practice === "current" && actNow !== null
               ? `Mostly Act ${actNow} — anything due from earlier still comes through.`
@@ -5756,6 +5806,7 @@ const JP_TEXT = /[ぁ-んァ-ン一-龯]/;
 const QUIZ_ANSWER_MAX = 40;
 
 const NEW_QUOTA_KEY = "jpn101:newQuota";
+const LESSONS_KEY = "jpn101:lessons";         // scene -> when a lesson was finished, and how it went
 const BOOK_DONE_KEY = "jpn101:bookDone";       // the local day a book-order session was last finished
 const NEW_QUOTAS = [3, 6, 10, 15];
 const NEW_QUOTA_DEFAULT = 6;

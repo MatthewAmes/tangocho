@@ -17,9 +17,11 @@ import { performTurns, PERFORM_GRADES, SAY_SECONDS } from "../../tools/perform.m
    score would be worse than an honest one. The grade is recorded against the line, so
    lines that were not smooth come back first next time (tools/perform.mjs). */
 
-export default function Perform({ scripts = [], onExit, onGrade }) {
+export default function Perform({ scripts = [], onExit, onGrade, initialScene = null }) {
   const [rp] = useReadingPrefs();
-  const [scene, setScene] = useState(null);
+  /* A lesson hands its scene in, and Perform is that lesson's last step: no scene list,
+     and leaving goes back to the lesson. */
+  const [scene, setScene] = useState(initialScene);
   const [part, setPart] = useState(null);
   const [step, setStep] = useState(0);
   const [phase, setPhase] = useState("cue");        // cue | say | model | done
@@ -75,7 +77,7 @@ export default function Perform({ scripts = [], onExit, onGrade }) {
     return (
       <div className="tc-sent tc-perform">
         <div className="tc-rehhead">
-          <button className="tc-btn tc-btn-sm" onClick={() => (scene ? setScene(null) : onExit && onExit())}>← {scene ? "Scenes" : "Scripts"}</button>
+          <button className="tc-btn tc-btn-sm" onClick={() => (scene && !initialScene ? setScene(null) : onExit && onExit())}>← {initialScene ? "Lesson" : scene ? "Scenes" : "Scripts"}</button>
           <span className="tc-rehname">{scene ? scene.name + " · pick your part" : "Perform a scene"}</span>
         </div>
         {!scene ? (
@@ -114,7 +116,7 @@ export default function Perform({ scripts = [], onExit, onGrade }) {
         <p className="tc-donenext">{n("hesitated")} hesitated · {n("couldnt")} couldn't yet</p>
         <div className="tc-donebtns">
           {shaky > 0 && <button className="tc-btn tc-btn-primary" onClick={() => { setStep(0); setPhase("cue"); setGrades([]); }}>Perform it again</button>}
-          <button className="tc-btn" onClick={() => { setPart(null); setScene(null); }}>Another scene</button>
+          {!initialScene && <button className="tc-btn" onClick={() => { setPart(null); setScene(null); }}>Another scene</button>}
           <button className="tc-btn" onClick={() => onExit && onExit()}>Done</button>
         </div>
       </div>

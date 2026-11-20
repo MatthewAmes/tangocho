@@ -196,7 +196,7 @@ fs.writeFileSync(path.join(CF_PUBLIC, "index.html"), out, "utf8");
    asset at all rather than shipping an empty one. */
 const LIVE = process.env.TANGOCHO_ORIGIN || "https://tangocho.deskbuddies.workers.dev";
 
-for (const [file, label] of [["scripts-books.json", "textbook scenes"], ["quizzes.json", "activity-book quizzes"]]) {
+for (const [file, label] of [["scripts-books.json", "textbook scenes"], ["quizzes.json", "activity-book quizzes"], ["lessons.json", "scene lessons"]]) {
   const priv = path.join(ROOT, "data", "private", file);
   let raw = null, from = "";
 

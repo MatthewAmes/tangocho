@@ -9,6 +9,47 @@ secret is set). The last handoff was written 2026-08-27; everything below replac
 
 ---
 
+## Lessons (2026-11-20) — read this first
+
+Matthew: "the app sucks", with a plan: the app was spaced repetition wearing a lesson's
+clothes, so it kept words and never taught them. Untouched words went straight to being
+quizzed, which is where the trouble words came from. So now a **lesson** is one textbook scene
+(7-1, 7-2…), about ten minutes, and it **ends**:
+
+1. **Meet**: the scene's own lines, each with the words it introduces (reading and meaning),
+   with audio. Nothing is graded.
+2. **Match**: six of those words to their meanings.
+3. **Build**: an English line rebuilt from Japanese word tiles, with a distractor. A miss shows
+   the answer plus one line of why (`note`).
+4. **Listen**: hear a word, type it.
+5. **Perform**: the scene out loud, using `Perform.jsx` (which now takes `initialScene`).
+
+Hard rule, enforced in `lessonPlan()` and tested: **nothing is tested that the lesson didn't
+teach.** Target 85% first-try; the end screen says when a lesson was steep. Engine:
+`tools/lesson.mjs`, test `tools/test-lesson.mjs`, screen `src/tabs/Lesson.jsx`, progress
+`jpn101:lessons`.
+
+- **Content is private.** `data/private/lessons.json` is written from the textbook's dialogue
+  (English, furigana, tiles, notes, the words each line teaches, linked to deck terms). The build
+  copies it to `/lessons.json` or, on a machine without it, fetches the live copy, like
+  `scripts-books.json`. Never commit it. **Only Act 7 (6 scenes) is written so far.** Acts 8–12
+  are the next job, one file entry per scene; the test checks each against the deck.
+- **Review is separate.** With lessons present, Study's session button is "🔁 Review · N due",
+  holding due words only (`bookSession` with `newBudget: 0`). New words come through lessons.
+  Without lessons.json the home screen is what it was.
+- Match records recognition; listening records production with the strongest cue. Both go
+  through the same `recordResult` as Study, so a missed word comes due first. Build is scored
+  for the lesson only.
+- **Not built yet, from his plan:** step 4, filling a slot in the scene's grammar pattern (needs
+  per-act grammar data), and step 6, free production graded by an AI with a one-line why.
+  Step 6 needs a paid API (Claude) or the Gemini free tier, and he has said he won't pay for
+  more than his Gemini subscription. Ask him before choosing.
+- Glossary words that never appear in a scene's dialogue aren't in any lesson yet, so they
+  aren't introduced anywhere new. That's an open gap.
+- Part of the same request: the Study card's faces now share a grid cell instead of being
+  absolutely positioned in a fixed-height box. The card grows to fit, with no inner scrollbar
+  and no hint under the caption.
+
 ## Book order (2026-11-03) — read this first
 
 Matthew: "my app sucks i dont learn anything and its not fun". His synced record said why:

@@ -525,16 +525,69 @@ body{min-height:100%;overscroll-behavior-y:none;}
 @media (prefers-reduced-motion:reduce){ .tc-seg2{transition:none;} }
 
 
+/* Furigana gets room above the line it sits on, and never inherits a tall line-height of
+   its own (which is what pushed text into the edges of fixed boxes). */
+ruby{line-height:2;}
+rt{line-height:1;}
+
+/* ── lessons (src/tabs/Lesson.jsx) ── */
+.tc-lessonbtn{background:linear-gradient(135deg,#3a5fd0,#6a4ad8);border-color:transparent;color:#fff}
+.tc-lesson{display:flex;flex-direction:column;gap:12px;max-width:560px;margin:0 auto}
+.tc-lhead{display:flex;align-items:center;gap:10px}
+.tc-lname{font-weight:700;font-size:15px;white-space:nowrap}
+.tc-lbar{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+.tc-lbar>i{display:block;height:100%;background:#7ae8a0;transition:width .3s ease}
+.tc-lcard{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:18px;background:var(--surface);border:1px solid rgba(255,255,255,.08)}
+.tc-labout{margin:0;font-size:14px;color:var(--mut)}
+.tc-lwho{margin:0;font-size:13px;font-weight:700;color:#ffd98a}
+.tc-lline{margin:0;font-size:24px;line-height:2.1;overflow-wrap:anywhere}
+.tc-lline rt,.tc-lprompt rt,.tc-ltile rt,.tc-lwrong rt{font-size:.5em;color:#c8d0f0}
+.tc-len{margin:0;font-size:16px;color:var(--mut)}
+.tc-lwords{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tc-lwords li{padding:8px 12px;border-radius:10px;background:rgba(122,232,160,.1);border:1px solid rgba(122,232,160,.3);font-size:15px}
+.tc-lwords b{font-size:18px}
+.tc-lwords i{font-style:normal;color:var(--mut)}
+.tc-lask{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut-2)}
+.tc-lprompt{margin:0;font-size:22px;font-weight:600}
+.tc-lgo{align-self:flex-end;min-width:130px}
+.tc-lskip{align-self:flex-end}
+.tc-lmatch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tc-lmatch>div{display:flex;flex-direction:column;gap:8px}
+.tc-lpill{min-height:52px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:inherit;font-size:17px;cursor:pointer;text-align:center}
+.tc-lpill-en{font-size:14px}
+.tc-lpill.is-on{border-color:#ffd98a;background:rgba(255,217,138,.15)}
+.tc-lpill.is-done{opacity:.35;border-color:#7ae8a0}
+.tc-lpill.is-wrong{border-color:#ff6a6a;background:rgba(255,90,90,.18)}
+.tc-lslots{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;padding:8px;border-radius:12px;border:2px dashed rgba(255,255,255,.18)}
+.tc-lslots.is-ok{border-style:solid;border-color:#7ae8a0}
+.tc-lslots.is-miss{border-style:solid;border-color:#ff6a6a}
+.tc-lslotsempty{align-self:center;font-size:14px;color:var(--mut-2)}
+.tc-ltiles{display:flex;flex-wrap:wrap;gap:8px}
+.tc-ltile{padding:6px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:inherit;font-size:19px;line-height:2;cursor:pointer}
+.tc-ltile.is-in{background:rgba(122,170,255,.18)}
+.tc-lright{margin:0;font-size:17px;color:#7ae8a0;font-weight:700}
+.tc-lwrong{margin:0;font-size:17px;color:#ffb0b0;line-height:2}
+.tc-lwrong b{color:#fff;font-size:20px}
+.tc-lwhy{margin:0;font-size:15px;color:var(--mut)}
+.tc-llisten{align-self:center;min-width:180px;min-height:56px;font-size:18px}
+.tc-lform{display:flex;flex-direction:column;gap:8px}
+.tc-lkana{margin:0;font-size:18px;color:#c9b8ff;min-height:1.4em}
+.tc-ldone{max-width:560px;margin:0 auto}
+
 /* card flip */
 .tc-card{perspective:1400px;cursor:pointer;margin-bottom:18px;}
-.tc-card-inner{position:relative;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);min-height:340px;}
+/* The two faces share one grid cell instead of being absolutely positioned over a box of
+   fixed height. The card is then as tall as its taller face, so a long gloss, a hint and
+   furigana all push it taller rather than scrolling inside it or landing on top of each
+   other (b244: a 3-line gloss at 320px overflowed by 105px, and the hint sat under the cue). */
+.tc-card-inner{position:relative;display:grid;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,0,.2,1);}
 .tc-card.is-flipped .tc-card-inner{transform:rotateY(180deg);}
-.tc-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+.tc-face{position:relative;grid-area:1/1;min-height:340px;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   background:radial-gradient(130% 120% at 30% -12%, rgba(124,92,255,.22) 0%, rgba(64,84,168,.12) 45%, rgba(255,255,255,.05) 80%);
   backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%);
   color:#fff;border-radius:24px;
   display:flex;flex-direction:column;align-items:center;gap:10px;
-  padding:34px 28px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;
+  padding:50px 24px 40px;box-sizing:border-box;
   box-shadow:0 24px 54px -22px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.14);}
 /* "safe center" centres normally but falls back to flex-start when the content is taller
    than the box, so a long back scrolls instead of escaping above the card. The previous
@@ -559,7 +612,7 @@ body{min-height:100%;overscroll-behavior-y:none;}
 .tc-term-4{font-size:72px;line-height:1.08;}
 .tc-term-5{font-size:62px;line-height:1.1;}
 .tc-frontromaji{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:rgba(255,255,255,.55);font-style:normal;}
-.tc-flipcue{position:absolute;bottom:14px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);}
+.tc-flipcue{order:99;margin-top:6px;text-align:center;font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4);}
 .tc-reading{font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Noto Sans JP",sans-serif;
   font-size:34px;font-weight:600;color:#fff;}
 .tc-romaji{font-family:var(--mono);font-size:14px;letter-spacing:.14em;color:var(--shu-soft);font-style:normal;}
