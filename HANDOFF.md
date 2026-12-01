@@ -9,6 +9,17 @@ secret is set). The last handoff was written 2026-08-27; everything below replac
 
 ---
 
+## Improvement agent (2026-12-01)
+
+A cloud scheduled task, "Tangocho improvement agent", runs **Mondays and Thursdays at 9am Denver** (16:00 UTC)
+on Claude Sonnet 5.5 with no connectors. Each run reads `FEEDBACK.md` (Matthew's own verdicts; add to it whenever
+he reacts to something), makes ONE focused improvement (Smart Review first, then the game, then the rest), and
+opens a PR from `claude/improve-*` against `dev`. It never pushes dev or main, merges or deploys, so nothing goes
+live until he merges. If its last PR is still open, it does nothing. It can't see `data/private`, so lesson content
+for Acts 8–12 still needs a session on his machine. Manage it, run it or turn it off at
+claude.ai/code/routines/trig_01AS64WwtiX8PnFF7RYAmZi9. If he says yes or no to one of its PRs in a session,
+merge or close it for him and write his reason into FEEDBACK.md.
+
 ## Lessons (2026-11-20) — read this first
 
 Matthew: "the app sucks", with a plan: the app was spaced repetition wearing a lesson's
