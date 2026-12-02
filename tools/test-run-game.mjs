@@ -39,6 +39,17 @@ t("every order is complete: Japanese, a reading to speak, English, and every kan
     if (o.type === "pad") ok(PADS[o.group].some((p) => p.key === o.key), `${o.id}: no pad ${o.key}`);
   }
 });
+t("Act 7's commute orders: each vehicle has its own pad, and the other three are decoys", () => {
+  const rng = () => 0.5;
+  for (const id of ["train", "bus", "bicycle", "car"]) {
+    const s = newRun(); s.t = 100;
+    startOrder(s, ORDERS.find((o) => o.id === id), rng);
+    eq(s.order.pads.length, 4); eq(new Set(s.order.pads.map((p) => p.icon)).size, 4);
+    ok(s.order.pads.every((p) => p.icon), "pads show a picture, never the word");
+    const right = s.order.pads.find((p) => p.key === s.order.key);
+    s.hero.x = right.x; s.hero.y = right.y; ok(obeying(s), id);
+  }
+});
 t("the art is all there", () => {
   for (const id of STAGES) ok(ARENAS[id], "arena " + id);
   for (const d of ["down", "up", "right"]) eq(HERO[d].length, 2, "hero " + d);
