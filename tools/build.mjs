@@ -45,7 +45,12 @@ const HTML = path.join(ROOT, "index.html");
 // over — the normal flow here always commits, so that stays theoretical.)
 import { execFileSync } from "node:child_process";
 let STAMP;
-try {
+/* TANGOCHO_STAMP pins the stamp. CI's drift check uses it to rebuild with the stamp the
+   committed file already carries: a merge commit (any merged pull request) adds one to the
+   count without touching the source, and without the pin that read as drift and blocked the
+   deploy. */
+if (process.env.TANGOCHO_STAMP) STAMP = process.env.TANGOCHO_STAMP;
+else try {
   /* execFileSync with an argv array, not execSync with a string: this also runs on the
      Windows machine, where cmd.exe would not honour single-quoted pathspecs. */
   const git = (...args) => execFileSync("git", args, { cwd: ROOT, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();

@@ -54,7 +54,13 @@ jobs:
         # so a suite that truly fails, fails twice.
         run: npm test || npm test
       - name: Committed index.html matches the source (drift check)
+        # Rebuilt with the stamp the committed file carries. The stamp counts commits, and
+        # a merged pull request adds a merge commit (and a PR check builds a test merge),
+        # so the count moves while the source does not. Comparing at the same stamp checks
+        # what matters (the page matches its source); the deploy rebuilds with the real count.
         run: |
+          stamp=$(git show HEAD:index.html | grep -oE '"b[0-9]+"' | head -1 | tr -d '"')
+          TANGOCHO_STAMP="$stamp" node tools/build.mjs > /dev/null
           git diff --stat --exit-code index.html \
             || { echo "::error::index.html is stale — run 'npm run build' and commit the result"; exit 1; }
 
