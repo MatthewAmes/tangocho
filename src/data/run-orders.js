@@ -15,6 +15,11 @@ export const PADS = {
     { key: "cold", icon: "❄️", fill: "#a8def8" }, { key: "hot", icon: "🔥", fill: "#f8a058" },
     { key: "bright", icon: "☀️", fill: "#fff0a0" }, { key: "dark", icon: "🌙", fill: "#34346a" },
   ],
+  // Act 7's commute (7-1): you run to the vehicle, and the pad shows only the picture.
+  ride: [
+    { key: "train", icon: "🚃", fill: "#c8d4e8" }, { key: "bus", icon: "🚌", fill: "#f4c46a" },
+    { key: "bicycle", icon: "🚲", fill: "#a8e0b0" }, { key: "car", icon: "🚗", fill: "#f09a9a" },
+  ],
   animal: [
     { key: "cat", species: "samuneko" }, { key: "dog", species: "atsuinu" }, { key: "bird", species: "haredori" },
     { key: "bear", species: "sentakuma" }, { key: "fox", species: "houkitsune" }, { key: "rabbit", species: "yakyusagi" },
@@ -50,6 +55,10 @@ export const ORDERS = [
   pad("hot", "temp", "hot", "{暑い|あつい} {所|ところ}へ！", "あついところへ", "a hot place", 90),
   pad("bright", "temp", "bright", "{明るい|あかるい} {所|ところ}へ！", "あかるいところへ", "a bright place", 90),
   pad("dark", "temp", "dark", "{暗い|くらい} {所|ところ}へ！", "くらいところへ", "a dark place", 90),
+  pad("train", "ride", "train", "{電車|でんしゃ}へ！", "でんしゃへ", "the train", 100),
+  pad("bus", "ride", "bus", "バスへ！", "バスへ", "the bus", 100),
+  pad("bicycle", "ride", "bicycle", "{自転車|じてんしゃ}へ！", "じてんしゃへ", "the bicycle", 100),
+  pad("car", "ride", "car", "{車|くるま}へ！", "くるまへ", "the car", 100),
   { id: "wide", type: "size", key: "big", j: "{広い|ひろい} {所|ところ}へ！", say: "ひろいところへ", en: "a wide place", from: 110 },
   { id: "narrow", type: "size", key: "small", j: "{狭い|せまい} {所|ところ}へ！", say: "せまいところへ", en: "a narrow place", from: 110 },
 
