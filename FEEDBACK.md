@@ -12,6 +12,9 @@ code. He won't pay for anything beyond his existing subscriptions.
 
 ## Verdicts
 
+- **2026-12-10, approved the agent's first change ("merge it"):** vehicle orders in the game,
+  「電車へ！」 and friends. Note: these are Volume 1 words (Acts 4–5), not Act 7 as the PR claimed.
+  He approved it anyway, as review.
 - **2026-12-01**: wants agents improving "the whole app, especially the Smart Review and game,
   and as much as you think is good". No verdict yet on the lessons (Act 7) or on the current
   action game.
