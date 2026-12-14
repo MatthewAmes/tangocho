@@ -12,6 +12,7 @@ code. He won't pay for anything beyond his existing subscriptions.
 
 ## Verdicts
 
+- **2026-12-14, approved the agent's second change ("yes"):** Act 7 place orders in the game (食堂, プール, 映画館, 薬局, 交番).
 - **2026-12-10, approved the agent's first change ("merge it"):** vehicle orders in the game,
   「電車へ！」 and friends. Note: these are Volume 1 words (Acts 4–5), not Act 7 as the PR claimed.
   He approved it anyway, as review.
