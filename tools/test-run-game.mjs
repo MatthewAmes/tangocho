@@ -50,6 +50,15 @@ t("Act 7's commute orders: each vehicle has its own pad, and the other three are
     s.hero.x = right.x; s.hero.y = right.y; ok(obeying(s), id);
   }
 });
+t("Act 7's places: each has its own picture pad, with three other places as decoys", () => {
+  for (const id of ["dining", "pool", "cinema", "pharmacy", "policebox"]) {
+    const s = newRun(); s.t = 120;
+    startOrder(s, ORDERS.find((o) => o.id === id), () => 0.5);
+    eq(s.order.pads.length, 4); eq(new Set(s.order.pads.map((p) => p.icon)).size, 4);
+    const right = s.order.pads.find((p) => p.key === s.order.key);
+    s.hero.x = right.x; s.hero.y = right.y; ok(obeying(s), id);
+  }
+});
 t("the art is all there", () => {
   for (const id of STAGES) ok(ARENAS[id], "arena " + id);
   for (const d of ["down", "up", "right"]) eq(HERO[d].length, 2, "hero " + d);

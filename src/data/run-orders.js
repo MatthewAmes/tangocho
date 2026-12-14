@@ -20,6 +20,12 @@ export const PADS = {
     { key: "train", icon: "🚃", fill: "#c8d4e8" }, { key: "bus", icon: "🚌", fill: "#f4c46a" },
     { key: "bicycle", icon: "🚲", fill: "#a8e0b0" }, { key: "car", icon: "🚗", fill: "#f09a9a" },
   ],
+  // Act 7's campus and town places (7-1 dining hall, 7-2 pool, 7-6 theater, pharmacy, police box).
+  place: [
+    { key: "dining", icon: "🍽️", fill: "#f4d8a8" }, { key: "pool", icon: "🏊", fill: "#9ad4f0" },
+    { key: "cinema", icon: "🎬", fill: "#c4b0e0" }, { key: "pharmacy", icon: "💊", fill: "#a8e0c8" },
+    { key: "policebox", icon: "👮", fill: "#9ab0e8" },
+  ],
   animal: [
     { key: "cat", species: "samuneko" }, { key: "dog", species: "atsuinu" }, { key: "bird", species: "haredori" },
     { key: "bear", species: "sentakuma" }, { key: "fox", species: "houkitsune" }, { key: "rabbit", species: "yakyusagi" },
@@ -59,6 +65,11 @@ export const ORDERS = [
   pad("bus", "ride", "bus", "バスへ！", "バスへ", "the bus", 100),
   pad("bicycle", "ride", "bicycle", "{自転車|じてんしゃ}へ！", "じてんしゃへ", "the bicycle", 100),
   pad("car", "ride", "car", "{車|くるま}へ！", "くるまへ", "the car", 100),
+  pad("dining", "place", "dining", "{食堂|しょくどう}へ！", "しょくどうへ", "the dining hall", 120),
+  pad("pool", "place", "pool", "プールへ！", "プールへ", "the pool", 120),
+  pad("cinema", "place", "cinema", "{映画館|えいがかん}へ！", "えいがかんへ", "the movie theater", 120),
+  pad("pharmacy", "place", "pharmacy", "{薬局|やっきょく}へ！", "やっきょくへ", "the pharmacy", 120),
+  pad("policebox", "place", "policebox", "{交番|こうばん}へ！", "こうばんへ", "the police box", 120),
   { id: "wide", type: "size", key: "big", j: "{広い|ひろい} {所|ところ}へ！", say: "ひろいところへ", en: "a wide place", from: 110 },
   { id: "narrow", type: "size", key: "small", j: "{狭い|せまい} {所|ところ}へ！", say: "せまいところへ", en: "a narrow place", from: 110 },
 
