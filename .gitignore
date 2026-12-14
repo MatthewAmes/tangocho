@@ -56,3 +56,6 @@ tools/.accents-cache.txt
 repomix-output.*
 tangocho-slim.txt
 
+
+# Screen recordings of other apps, and frames cut from them (tools/frames.mjs): never public
+recordings/
