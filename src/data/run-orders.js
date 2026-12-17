@@ -26,6 +26,12 @@ export const PADS = {
     { key: "cinema", icon: "🎬", fill: "#c4b0e0" }, { key: "pharmacy", icon: "💊", fill: "#a8e0c8" },
     { key: "policebox", icon: "👮", fill: "#9ab0e8" },
   ],
+  // Act 11's body (11-5): you run to the part of the body, and the pad shows only the picture.
+  body: [
+    { key: "eye", icon: "👁️", fill: "#bcd8f0" }, { key: "ear", icon: "👂", fill: "#f4d0b0" },
+    { key: "nose", icon: "👃", fill: "#f0c0c0" }, { key: "mouth", icon: "👄", fill: "#f0a0b0" },
+    { key: "tooth", icon: "🦷", fill: "#f0f0f4" }, { key: "hand", icon: "✋", fill: "#f4dca0" },
+  ],
   animal: [
     { key: "cat", species: "samuneko" }, { key: "dog", species: "atsuinu" }, { key: "bird", species: "haredori" },
     { key: "bear", species: "sentakuma" }, { key: "fox", species: "houkitsune" }, { key: "rabbit", species: "yakyusagi" },
@@ -70,6 +76,12 @@ export const ORDERS = [
   pad("cinema", "place", "cinema", "{映画館|えいがかん}へ！", "えいがかんへ", "the movie theater", 120),
   pad("pharmacy", "place", "pharmacy", "{薬局|やっきょく}へ！", "やっきょくへ", "the pharmacy", 120),
   pad("policebox", "place", "policebox", "{交番|こうばん}へ！", "こうばんへ", "the police box", 120),
+  pad("eye", "body", "eye", "{目|め}へ！", "めへ", "the eye", 140),
+  pad("ear", "body", "ear", "{耳|みみ}へ！", "みみへ", "the ear", 140),
+  pad("nose", "body", "nose", "{鼻|はな}へ！", "はなへ", "the nose", 140),
+  pad("mouth", "body", "mouth", "{口|くち}へ！", "くちへ", "the mouth", 140),
+  pad("tooth", "body", "tooth", "{歯|は}へ！", "はへ", "the tooth", 140),
+  pad("hand", "body", "hand", "{手|て}へ！", "てへ", "the hand", 140),
   { id: "wide", type: "size", key: "big", j: "{広い|ひろい} {所|ところ}へ！", say: "ひろいところへ", en: "a wide place", from: 110 },
   { id: "narrow", type: "size", key: "small", j: "{狭い|せまい} {所|ところ}へ！", say: "せまいところへ", en: "a narrow place", from: 110 },
 
